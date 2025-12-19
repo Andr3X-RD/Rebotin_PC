@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rebotín Adventures</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(to bottom, #1a2a6c, #b21f1f, #fdbb2d);
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        #game-container {
+            position: relative;
+            width: 800px;
+            height: 500px;
+            border: 4px solid #2c3e50;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+            margin-bottom: 20px;
+        }
+        
+        /* Contenedor de enlace externo */
+        #external-link-container {
+            text-align: center;
+            margin-top: 15px;
+            width: 800px;
+            padding: 15px;
+            background: rgba(44, 62, 80, 0.9);
+            border-radius: 10px;
+            border: 2px solid #2c3e50;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        #external-link-container p {
+            color: #ecf0f1;
+            font-size: 16px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        #external-link {
+            display: inline-block;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+            font-weight: bold;
+            margin: 5px;
+        }
+        
+        #external-link:hover {
+            background: linear-gradient(135deg, #2980b9, #2471a3);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        #external-link:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Información adicional */
+        #link-info {
+            color: #f1c40f;
+            font-size: 14px;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        #game-canvas {
+            background-color: #34495e;
+        }
+        
+        #start-screen, #game-over-screen, #character-select-screen, #level-select-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(44, 62, 80, 0.95);
+            z-index: 10;
+            color: white;
+            padding: 20px;
+        }
+        
+        #game-over-screen, #character-select-screen, #level-select-screen {
+            display: none;
+        }
+        
+        h1 {
+            color: #f1c40f;
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+        }
+        
+        h2 {
+            color: #3498db;
+            font-size: 32px;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+        
+        h3 {
+            color: #f1c40f;
+            font-size: 24px;
+            margin: 15px 0;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+        
+        p {
+            color: #ecf0f1;
+            font-size: 18px;
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 80%;
+        }
+        
+        /* BOTÓN PRINCIPAL MEJORADO */
+        #start-button {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #1e8449, 0 10px 20px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s;
+            margin: 20px;
+            z-index: 20;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        #start-button:hover {
+            background: linear-gradient(135deg, #27ae60, #219653);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 0 #1e8449, 0 14px 25px rgba(0, 0, 0, 0.5);
+        }
+        
+        #start-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 4px 0 #1e8449, 0 6px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* BOTÓN COMENZAR NIVEL MEJORADO */
+        #start-level-button {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #1f618d, 0 10px 20px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s;
+            margin: 25px auto;
+            z-index: 20;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            min-width: 250px;
+            display: block;
+        }
+        
+        #start-level-button:hover {
+            background: linear-gradient(135deg, #2980b9, #2471a3);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 0 #1f618d, 0 14px 25px rgba(0, 0, 0, 0.5);
+        }
+        
+        #start-level-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 4px 0 #1f618d, 0 6px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Botones generales */
+        button:not(#start-button):not(#start-level-button) {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+            margin: 8px;
+        }
+        
+        button:not(#start-button):not(#start-level-button):hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        .character-button {
+            background-color: #3498db;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 10px;
+            padding: 10px;
+        }
+        
+        .character-button:hover {
+            background-color: #2980b9;
+        }
+        
+        .character-button.selected {
+            background-color: #f1c40f;
+            transform: scale(1.1);
+        }
+        
+        .level-button {
+            background-color: #2ecc71;
+            width: 120px;
+            height: 120px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 10px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .level-button:hover {
+            background-color: #27ae60;
+        }
+        
+        .level-button.selected {
+            background-color: #f1c40f;
+            transform: scale(1.1);
+        }
+        
+        .difficulty-button {
+            background-color: #9b59b6;
+            width: 200px;
+            margin: 10px;
+            padding: 15px;
+        }
+        
+        .difficulty-button.selected {
+            background-color: #f1c40f;
+            color: #2c3e50;
+            transform: scale(1.05);
+        }
+        
+        .characters-container, .levels-container, .difficulty-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        /* CONTENEDOR DE SELECCIÓN DE NIVEL MEJORADO */
+        #level-select-screen {
+            justify-content: flex-start;
+            overflow-y: auto;
+            padding-top: 30px;
+            padding-bottom: 30px;
+        }
+        
+        #level-select-screen h2 {
+            margin-bottom: 30px;
+        }
+        
+        #level-select-screen .levels-container {
+            margin-bottom: 10px;
+        }
+        
+        #level-select-screen .difficulty-container {
+            margin-bottom: 30px;
+        }
+        
+        #score-display {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 20px;
+            color: #f1c40f;
+            font-weight: bold;
+            z-index: 5;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        
+        #level-display {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 20px;
+            color: #2ecc71;
+            font-weight: bold;
+            z-index: 5;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        
+        #controls-info {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            font-size: 14px;
+            color: #ecf0f1;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 10px;
+            border-radius: 10px;
+        }
+        
+        #player-name {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 20px;
+            color: #3498db;
+            font-weight: bold;
+            z-index: 5;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        
+        .copyright {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            font-size: 12px;
+            color: #ecf0f1;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 10px;
+            border-radius: 10px;
+        }
+        
+        /* Copyright en la pantalla de inicio */
+        #start-screen .copyright {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 12px;
+            color: #ecf0f1;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 10px;
+            border-radius: 10px;
+            z-index: 15;
+        }
+        
+        /* Instrucciones mejoradas */
+        .instructions {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            max-width: 90%;
+            text-align: center;
+        }
+        
+        /* Scrollbar personalizado para la pantalla de selección de nivel */
+        #level-select-screen::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        #level-select-screen::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+        
+        #level-select-screen::-webkit-scrollbar-thumb {
+            background: #3498db;
+            border-radius: 4px;
+        }
+        
+        #level-select-screen::-webkit-scrollbar-thumb:hover {
+            background: #2980b9;
+        }
+        
+        /* Controles de sonido */
+        #sound-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 100;
+        }
+        
+        #sound-toggle {
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+        
+        #sound-toggle:hover {
+            background: rgba(0, 0, 0, 0.7);
+        }
+        
+        /* Responsive */
+        @media (max-width: 850px) {
+            #game-container {
+                width: 95vw;
+                height: 400px;
+            }
+            
+            #external-link-container {
+                width: 95vw;
+            }
+            
+            h1 {
+                font-size: 36px;
+            }
+            
+            h2 {
+                font-size: 28px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            #game-container {
+                height: 350px;
+            }
+            
+            #external-link-container p {
+                font-size: 14px;
+            }
+            
+            #external-link {
+                font-size: 14px;
+                padding: 10px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Contenedor del juego -->
+    <div id="game-container">
+        <canvas id="game-canvas" width="800" height="500"></canvas>
+        
+        <div id="score-display">Puntos: 0</div>
+        <div id="level-display">Nivel: 1</div>
+        <div id="player-name">Rebotín</div>
+        <div id="controls-info">Flechas para moverse | Espacio para saltar</div>
+        
+        <!-- Controles de sonido -->
+        <div id="sound-controls">
+            <button id="sound-toggle">🔊</button>
+        </div>
+        
+        <!-- Pantalla de inicio -->
+        <div id="start-screen">
+            <h1>Rebotín Adventures</h1>
+            <div class="instructions">
+                <p>¡Ayuda a Rebotín a recolectar estrellas y evitar a los enemigos!<br>
+                Usa las flechas para moverte y la barra espaciadora para saltar.</p>
+            </div>
+            <button id="start-button">¡Jugar Ahora!</button>
+            <div class="copyright">© Powered By A'drex Dev </div>
+        
+        <!-- Pantalla de selección de personaje -->
+        <div id="character-select-screen">
+            <h2>Selecciona tu personaje</h2>
+            <div class="characters-container">
+                <button class="character-button" data-character="rebotin">
+                    <span>AZUL</span>
+                </button>
+                <button class="character-button" data-character="saltarin">
+                    <span>ROJO</span>
+                </button>
+                <button class="character-button" data-character="veloz">
+                    <span>VERDE</span>
+                </button>
+            </div>
+            <button id="select-character-button">Seleccionar</button>
+        </div>
+        
+        <!-- Pantalla de selección de nivel -->
+        <div id="level-select-screen">
+            <h2>Selecciona nivel y dificultad</h2>
+            
+            <h3>Niveles</h3>
+            <div class="levels-container">
+                <button class="level-button" data-level="1">1</button>
+                <button class="level-button" data-level="2">2</button>
+                <button class="level-button" data-level="3">3</button>
+                <button class="level-button" data-level="4">4</button>
+                <button class="level-button" data-level="5">5</button>
+                <button class="level-button" data-level="6">6</button>
+            </div>
+            
+            <h3>Dificultad</h3>
+            <div class="difficulty-container">
+                <button class="difficulty-button" data-difficulty="easy">Fácil</button>
+                <button class="difficulty-button" data-difficulty="normal">Normal</button>
+                <button class="difficulty-button" data-difficulty="hard">Difícil</button>
+            </div>
+            
+            <button id="start-level-button">Comenzar Nivel</button>
+        </div>
+        
+        <!-- Pantalla de juego terminado -->
+        <div id="game-over-screen">
+            <h1>¡Juego Terminado!</h1>
+            <p id="final-score">Tu puntuación: 0</p>
+            <p id="level-complete-message"></p>
+            <button id="restart-button">Jugar de nuevo</button>
+            <button id="next-level-button" style="display: none;">Siguiente Nivel</button>
+            <div class="copyright">© Powered By A'drex Dev </div>
+    </div>
+    
+    <!-- Enlace externo para contacto -->
+    <div id="external-link-container">
+        <p>📢 ¿Reclamos, sugerencias, felicitaciones, ideas? ¡Comunícate conmigo!</p>
+        <a href="https://ngl.link/banxterdev" target="_blank" id="external-link">
+            📩 Enviar mensaje a Banxter Dev
+        </a>
+        <div id="link-info">
+            (Se abrirá en una nueva pestaña - NGL Link anónimo)
+        </div>
+    </div>
+
+    <script>
+        // Variables del juego
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const startScreen = document.getElementById('start-screen');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const characterSelectScreen = document.getElementById('character-select-screen');
+        const levelSelectScreen = document.getElementById('level-select-screen');
+        const startButton = document.getElementById('start-button');
+        const restartButton = document.getElementById('restart-button');
+        const nextLevelButton = document.getElementById('next-level-button');
+        const selectCharacterButton = document.getElementById('select-character-button');
+        const startLevelButton = document.getElementById('start-level-button');
+        const scoreDisplay = document.getElementById('score-display');
+        const levelDisplay = document.getElementById('level-display');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const levelCompleteMessage = document.getElementById('level-complete-message');
+        const soundToggle = document.getElementById('sound-toggle');
+        const externalLink = document.getElementById('external-link');
+        
+        let gameRunning = false;
+        let score = 0;
+        let currentLevel = 1;
+        let selectedCharacter = 'rebotin';
+        let selectedDifficulty = 'normal';
+        let levelCompleted = false;
+        let soundEnabled = true;
+        
+        // Sistema de sonidos
+        class SoundSystem {
+            constructor() {
+                this.audioContext = null;
+                this.soundEnabled = true;
+                this.init();
+            }
+            
+            init() {
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (error) {
+                    console.log('AudioContext no soportado en este navegador');
+                    this.soundEnabled = false;
+                }
+            }
+            
+            playTone(frequency, duration, type = 'sine', volume = 0.3) {
+                if (!this.soundEnabled || !soundEnabled) return;
+                
+                try {
+                    const oscillator = this.audioContext.createOscillator();
+                    const gainNode = this.audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(this.audioContext.destination);
+                    
+                    oscillator.frequency.value = frequency;
+                    oscillator.type = type;
+                    
+                    gainNode.gain.setValueAtTime(volume, this.audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, this.audioContext.currentTime + duration);
+                    
+                    oscillator.start(this.audioContext.currentTime);
+                    oscillator.stop(this.audioContext.currentTime + duration);
+                } catch (error) {
+                    console.log('Error al reproducir sonido:', error);
+                }
+            }
+            
+            playJumpSound() {
+                this.playTone(523.25, 0.15, 'sine', 0.2); // Do
+            }
+            
+            playButtonClickSound() {
+                this.playTone(659.25, 0.1, 'sine', 0.15); // Mi
+            }
+            
+            playWinSound() {
+                // Melodía de victoria: Do-Mi-Sol
+                this.playTone(523.25, 0.2, 'sine', 0.25);
+                setTimeout(() => {
+                    this.playTone(659.25, 0.2, 'sine', 0.25);
+                }, 200);
+                setTimeout(() => {
+                    this.playTone(783.99, 0.3, 'sine', 0.3);
+                }, 400);
+            }
+            
+            playLoseSound() {
+                // Sonido de derrota
+                this.playTone(200, 0.5, 'sawtooth', 0.3);
+                setTimeout(() => {
+                    this.playTone(150, 0.5, 'sawtooth', 0.25);
+                }, 300);
+            }
+            
+            playCollectStarSound() {
+                this.playTone(1046.50, 0.1, 'sine', 0.2); // Do agudo
+            }
+            
+            playSelectSound() {
+                this.playTone(392.00, 0.1, 'sine', 0.15); // Sol
+            }
+            
+            playStartGameSound() {
+                // Melodía de inicio
+                this.playTone(659.25, 0.15, 'sine', 0.2); // Mi
+                setTimeout(() => {
+                    this.playTone(783.99, 0.15, 'sine', 0.2); // Sol
+                }, 150);
+                setTimeout(() => {
+                    this.playTone(1046.50, 0.2, 'sine', 0.25); // Do agudo
+                }, 300);
+            }
+            
+            playLevelCompleteSound() {
+                // Fanfarria de nivel completado
+                const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+                notes.forEach((freq, index) => {
+                    setTimeout(() => {
+                        this.playTone(freq, 0.15, 'sine', 0.25);
+                    }, index * 100);
+                });
+            }
+            
+            playLinkClickSound() {
+                // Sonido especial para enlace externo
+                this.playTone(784.00, 0.1, 'sine', 0.2); // Sol
+                setTimeout(() => {
+                    this.playTone(1046.50, 0.15, 'sine', 0.2); // Do agudo
+                }, 100);
+            }
+            
+            toggleSound() {
+                soundEnabled = !soundEnabled;
+                soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+                
+                if (soundEnabled && this.audioContext && this.audioContext.state === 'suspended') {
+                    this.audioContext.resume();
+                }
+                
+                // Guardar preferencia
+                localStorage.setItem('rebotinSoundEnabled', soundEnabled);
+            }
+        }
+        
+        // Crear sistema de sonidos
+        const soundSystem = new SoundSystem();
+        
+        // Cargar preferencia de sonido
+        const savedSoundPref = localStorage.getItem('rebotinSoundEnabled');
+        if (savedSoundPref !== null) {
+            soundEnabled = savedSoundPref === 'true';
+            soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+        }
+        
+        // Configuraciones de personajes
+        const characterConfigs = {
+            rebotin: {
+                name: 'Rebotín',
+                radius: 25,
+                speed: 6,
+                jumpPower: 12,
+                color: '#3498db'
+            },
+            saltarin: {
+                name: 'Saltarín',
+                radius: 22,
+                speed: 5,
+                jumpPower: 15,
+                color: '#e74c3c'
+            },
+            veloz: {
+                name: 'Veloz',
+                radius: 20,
+                speed: 8,
+                jumpPower: 10,
+                color: '#2ecc71'
+            }
+        };
+        
+        // Configuraciones de dificultad
+        const difficultyConfigs = {
+            easy: {
+                enemySpeedMultiplier: 0.7,
+                enemyCountMultiplier: 0.7,
+                starBonus: 120
+            },
+            normal: {
+                enemySpeedMultiplier: 1,
+                enemyCountMultiplier: 1,
+                starBonus: 100
+            },
+            hard: {
+                enemySpeedMultiplier: 1.4,
+                enemyCountMultiplier: 1.3,
+                starBonus: 80
+            }
+        };
+        
+        // Configuraciones de niveles
+        const levelConfigs = {
+            1: {
+                platforms: [
+                    {x: 0, y: 450, width: 800, height: 50},
+                    {x: 100, y: 350, width: 200, height: 20},
+                    {x: 400, y: 280, width: 200, height: 20}
+                ],
+                stars: [
+                    {x: 150, y: 310},
+                    {x: 450, y: 240},
+                    {x: 700, y: 400}
+                ],
+                enemies: [
+                    {x: 300, y: 320, speed: 2}
+                ]
+            },
+            2: {
+                platforms: [
+                    {x: 0, y: 450, width: 800, height: 50},
+                    {x: 100, y: 350, width: 150, height: 20},
+                    {x: 350, y: 300, width: 150, height: 20},
+                    {x: 550, y: 250, width: 150, height: 20}
+                ],
+                stars: [
+                    {x: 150, y: 310},
+                    {x: 400, y: 260},
+                    {x: 600, y: 210},
+                    {x: 700, y: 400}
+                ],
+                enemies: [
+                    {x: 200, y: 320, speed: 2},
+                    {x: 450, y: 270, speed: 2.5}
+                ]
+            },
+            3: {
+                platforms: [
+                    {x: 0, y: 450, width: 800, height: 50},
+                    {x: 100, y: 350, width: 120, height: 20},
+                    {x: 300, y: 300, width: 120, height: 20},
+                    {x: 500, y: 250, width: 120, height: 20},
+                    {x: 200, y: 200, width: 120, height: 20}
+                ],
+                stars: [
+                    {x: 150, y: 310},
+                    {x: 350, y: 260},
+                    {x: 550, y: 210},
+                    {x: 250, y: 160},
+                    {x: 700, y: 400}
+                ],
+                enemies: [
+                    {x: 150, y: 320, speed: 2},
+                    {x: 400, y: 270, speed: 2.5},
+                    {x: 250, y: 170, speed: 3}
+                ]
+            },
+            4: {
+                platforms: [
+                    {x: 0, y: 450, width: 800, height: 50},
+                    {x: 100, y: 350, width: 100, height: 20},
+                    {x: 300, y: 320, width: 100, height: 20},
+                    {x: 500, y: 290, width: 100, height: 20},
+                    {x: 200, y: 250, width: 100, height: 20},
+                    {x: 400, y: 220, width: 100, height: 20}
+                ],
+                stars: [
+                    {x: 150, y: 310},
+                    {x: 350, y: 280},
+                    {x: 550, y: 250},
+                    {x: 250, y: 210},
+                    {x: 450, y: 180},
+                    {x: 700, y: 400}
+                ],
+                enemies: [
+                    {x: 150, y: 320, speed: 2.5},
+                    {x: 350, y: 290, speed: 3},
+                    {x: 550, y: 260, speed: 2},
+                    {x: 250, y: 220, speed: 2.5}
+                ]
+            },
+            5: {
+                platforms: [
+                    {x: 0, y: 450, width: 800, height: 50},
+                    {x: 100, y: 350, width: 80, height: 20},
+                    {x: 250, y: 320, width: 80, height: 20},
+                    {x: 400, y: 290, width: 80, height: 20},
+                    {x: 550, y: 260, width: 80, height: 20},
+                    {x: 200, y: 220, width: 80, height: 20},
+                    {x: 350, y: 190, width: 80, height: 20}
+                ],
+                stars: [
+                    {x: 140, y: 310},
+                    {x: 290, y: 280},
+                    {x: 440, y: 250},
+                    {x: 590, y: 220},
+                    {x: 240, y: 180},
+                    {x: 390, y: 150},
+                    {x: 700, y: 400}
+                ],
+                enemies: [
+                    {x: 140, y: 320, speed: 3},
+                    {x: 290, y: 290, speed: 2.5},
+                    {x: 440, y: 260, speed: 3.5},
+                    {x: 590, y: 230, speed: 2},
+                    {x: 240, y: 190, speed: 3}
+                ]
+            },
+            6: {
+                platforms: [
+                    {x: 0, y: 450, width: 800, height: 50},
+                    {x: 100, y: 350, width: 60, height: 20},
+                    {x: 220, y: 320, width: 60, height: 20},
+                    {x: 340, y: 290, width: 60, height: 20},
+                    {x: 460, y: 260, width: 60, height: 20},
+                    {x: 580, y: 230, width: 60, height: 20},
+                    {x: 160, y: 200, width: 60, height: 20},
+                    {x: 280, y: 170, width: 60, height: 20},
+                    {x: 400, y: 140, width: 60, height: 20}
+                ],
+                stars: [
+                    {x: 130, y: 310},
+                    {x: 250, y: 280},
+                    {x: 370, y: 250},
+                    {x: 490, y: 220},
+                    {x: 610, y: 190},
+                    {x: 190, y: 160},
+                    {x: 310, y: 130},
+                    {x: 430, y: 100},
+                    {x: 700, y: 400}
+                ],
+                enemies: [
+                    {x: 130, y: 320, speed: 3.5},
+                    {x: 250, y: 290, speed: 3},
+                    {x: 370, y: 260, speed: 4},
+                    {x: 490, y: 230, speed: 2.5},
+                    {x: 610, y: 200, speed: 3.5},
+                    {x: 190, y: 170, speed: 3},
+                    {x: 310, y: 140, speed: 4}
+                ]
+            }
+        };
+        
+        // Clase para Rebotín
+        class Player {
+            constructor(character) {
+                const config = characterConfigs[character];
+                this.radius = config.radius;
+                this.x = 50;
+                this.y = canvas.height - this.radius - 50;
+                this.velocityY = 0;
+                this.jumping = false;
+                this.gravity = 0.5;
+                this.jumpPower = config.jumpPower;
+                this.speed = config.speed;
+                this.color = config.color;
+                this.blink = false;
+                this.name = config.name;
+            }
+            
+            draw() {
+                // Cuerpo del personaje (círculo)
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.strokeStyle = this.color === '#3498db' ? '#2980b9' : 
+                                 this.color === '#e74c3c' ? '#c0392b' : '#27ae60';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                
+                // Ojos
+                ctx.beginPath();
+                ctx.arc(this.x - 8, this.y - 5, 6, 0, Math.PI * 2);
+                ctx.arc(this.x + 8, this.y - 5, 6, 0, Math.PI * 2);
+                ctx.fillStyle = 'white';
+                ctx.fill();
+                
+                // Pupilas
+                ctx.beginPath();
+                ctx.arc(this.x - 8, this.y - 5, 3, 0, Math.PI * 2);
+                ctx.arc(this.x + 8, this.y - 5, 3, 0, Math.PI * 2);
+                ctx.fillStyle = 'black';
+                ctx.fill();
+                
+                // Boca (cambia cuando salta)
+                ctx.beginPath();
+                if (this.jumping) {
+                    ctx.arc(this.x, this.y + 5, 8, 0, Math.PI);
+                } else {
+                    ctx.arc(this.x, this.y + 8, 10, 0, Math.PI, true);
+                }
+                ctx.strokeStyle = 'black';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // Efecto de rebote
+                if (this.blink) {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius + 5, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#f1c40f';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+            }
+            
+            update() {
+                // Aplicar gravedad
+                this.velocityY += this.gravity;
+                this.y += this.velocityY;
+                
+                // Limitar al suelo
+                if (this.y > canvas.height - this.radius - 50) {
+                    this.y = canvas.height - this.radius - 50;
+                    this.jumping = false;
+                    this.velocityY = 0;
+                    this.blink = true;
+                    setTimeout(() => {
+                        this.blink = false;
+                    }, 100);
+                }
+            }
+            
+            jump() {
+                if (!this.jumping) {
+                    this.velocityY = -this.jumpPower;
+                    this.jumping = true;
+                    soundSystem.playJumpSound();
+                }
+            }
+            
+            moveLeft() {
+                this.x = Math.max(this.radius, this.x - this.speed);
+            }
+            
+            moveRight() {
+                this.x = Math.min(canvas.width - this.radius, this.x + this.speed);
+            }
+        }
+        
+        // Clase para plataformas
+        class Platform {
+            constructor(x, y, width, height) {
+                this.x = x;
+                this.y = y;
+                this.width = width;
+                this.height = height;
+                this.color = '#2ecc71';
+            }
+            
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // Detalles
+                ctx.fillStyle = '#27ae60';
+                for (let i = 0; i < this.width; i += 20) {
+                    ctx.fillRect(this.x + i, this.y, 10, 3);
+                }
+            }
+        }
+        
+        // Clase para estrellas (objetivos)
+        class Star {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = 15;
+                this.collected = false;
+                this.rotation = 0;
+            }
+            
+            draw() {
+                if (!this.collected) {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.rotation);
+                    
+                    // Estrella amarilla
+                    ctx.fillStyle = '#f1c40f';
+                    ctx.beginPath();
+                    for (let i = 0; i < 5; i++) {
+                        ctx.lineTo(0, this.size);
+                        ctx.translate(0, this.size);
+                        ctx.rotate((Math.PI * 2) / 5);
+                        ctx.translate(0, -this.size);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    ctx.restore();
+                    
+                    // Brillo
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size/3, 0, Math.PI * 2);
+                    ctx.fillStyle = 'white';
+                    ctx.fill();
+                    
+                    this.rotation += 0.03;
+                }
+            }
+        }
+        
+        // Clase para enemigos
+        class Enemy {
+            constructor(x, y, speed, difficulty) {
+                this.x = x;
+                this.y = y;
+                this.radius = 20;
+                this.speed = speed * difficultyConfigs[difficulty].enemySpeedMultiplier;
+                this.direction = 1;
+            }
+            
+            draw() {
+                // Cuerpo del enemigo (círculo con púas)
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#e74c3c';
+                ctx.fill();
+                
+                // Púas
+                ctx.strokeStyle = '#c0392b';
+                ctx.lineWidth = 3;
+                for (let i = 0; i < 8; i++) {
+                    const angle = (i / 8) * Math.PI * 2;
+                    const x1 = this.x + Math.cos(angle) * this.radius;
+                    const y1 = this.y + Math.sin(angle) * this.radius;
+                    const x2 = this.x + Math.cos(angle) * (this.radius + 10);
+                    const y2 = this.y + Math.sin(angle) * (this.radius + 10);
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+                }
+                
+                // Ojos
+                ctx.beginPath();
+                ctx.arc(this.x - 5, this.y - 3, 5, 0, Math.PI * 2);
+                ctx.arc(this.x + 5, this.y - 3, 5, 0, Math.PI * 2);
+                ctx.fillStyle = 'white';
+                ctx.fill();
+                
+                // Pupilas
+                ctx.beginPath();
+                ctx.arc(this.x - 5, this.y - 3, 2, 0, Math.PI * 2);
+                ctx.arc(this.x + 5, this.y - 3, 2, 0, Math.PI * 2);
+                ctx.fillStyle = 'black';
+                ctx.fill();
+            }
+            
+            update() {
+                this.x += this.speed * this.direction;
+                
+                // Cambiar dirección si llega a los límites
+                if (this.x <= this.radius || this.x + this.radius >= canvas.width) {
+                    this.direction *= -1;
+                }
+            }
+        }
+        
+        let player;
+        let platforms = [];
+        let stars = [];
+        let enemies = [];
+        let keys = {};
+        
+        // Inicializar el juego
+        function initGame() {
+            const levelConfig = levelConfigs[currentLevel];
+            const difficultyConfig = difficultyConfigs[selectedDifficulty];
+            
+            player = new Player(selectedCharacter);
+            platforms = [];
+            stars = [];
+            enemies = [];
+            
+            // Actualizar nombre del jugador
+            document.getElementById('player-name').textContent = player.name;
+            levelDisplay.textContent = 'Nivel: ' + currentLevel;
+            
+            // Crear plataformas
+            levelConfig.platforms.forEach(platform => {
+                platforms.push(new Platform(platform.x, platform.y, platform.width, platform.height));
+            });
+            
+            // Crear estrellas
+            levelConfig.stars.forEach(star => {
+                stars.push(new Star(star.x, star.y));
+            });
+            
+            // Crear enemigos (aplicar multiplicador de dificultad)
+            const enemyCount = Math.floor(levelConfig.enemies.length * difficultyConfig.enemyCountMultiplier);
+            for (let i = 0; i < enemyCount; i++) {
+                const enemy = levelConfig.enemies[i % levelConfig.enemies.length];
+                enemies.push(new Enemy(enemy.x, enemy.y, enemy.speed, selectedDifficulty));
+            }
+            
+            gameRunning = true;
+            levelCompleted = false;
+            gameLoop();
+        }
+        
+        // Comprobar colisiones
+        function checkCollisions() {
+            // Colisión con estrellas
+            stars.forEach(star => {
+                if (!star.collected) {
+                    const dx = player.x - star.x;
+                    const dy = player.y - star.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < player.radius + star.size/2) {
+                        star.collected = true;
+                        score += difficultyConfigs[selectedDifficulty].starBonus;
+                        scoreDisplay.textContent = 'Puntos: ' + score;
+                        soundSystem.playCollectStarSound();
+                    }
+                }
+            });
+            
+            // Colisión con enemigos
+            enemies.forEach(enemy => {
+                const dx = player.x - enemy.x;
+                const dy = player.y - enemy.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < player.radius + enemy.radius) {
+                    gameOver(false);
+                }
+            });
+            
+            // Colisión con plataformas (solo desde arriba)
+            platforms.forEach(platform => {
+                if (player.x > platform.x && 
+                    player.x < platform.x + platform.width &&
+                    player.y + player.radius > platform.y && 
+                    player.y - player.radius < platform.y + platform.height / 2 &&
+                    player.velocityY > 0) {
+                    
+                    player.y = platform.y - player.radius;
+                    player.jumping = false;
+                    player.velocityY = 0;
+                    player.blink = true;
+                    setTimeout(() => {
+                        player.blink = false;
+                    }, 100);
+                }
+            });
+        }
+        
+        // Game over
+        function gameOver(completed) {
+            gameRunning = false;
+            levelCompleted = completed;
+            finalScoreDisplay.textContent = 'Tu puntuación: ' + score;
+            
+            if (completed) {
+                levelCompleteMessage.textContent = `¡Felicidades! Completaste el nivel ${currentLevel}.`;
+                if (currentLevel < 6) {
+                    nextLevelButton.style.display = 'inline-block';
+                } else {
+                    levelCompleteMessage.textContent += ' ¡Has completado todos los niveles!';
+                    nextLevelButton.style.display = 'none';
+                }
+                soundSystem.playWinSound();
+                soundSystem.playLevelCompleteSound();
+            } else {
+                levelCompleteMessage.textContent = '¡Oh no! Has perdido. Inténtalo de nuevo.';
+                nextLevelButton.style.display = 'none';
+                soundSystem.playLoseSound();
+            }
+            
+            gameOverScreen.style.display = 'flex';
+        }
+        
+        // Bucle principal del juego
+        function gameLoop() {
+            if (!gameRunning) return;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Dibujar fondo
+            ctx.fillStyle = '#34495e';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Dibujar estrellas de fondo
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+            for (let i = 0; i < 20; i++) {
+                ctx.beginPath();
+                ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Dibujar plataformas
+            platforms.forEach(platform => platform.draw());
+            
+            // Dibujar y actualizar enemigos
+            enemies.forEach(enemy => {
+                enemy.update();
+                enemy.draw();
+            });
+            
+            // Dibujar estrellas
+            stars.forEach(star => star.draw());
+            
+            // Actualizar y dibujar jugador
+            player.update();
+            player.draw();
+            
+            // Comprobar colisiones
+            checkCollisions();
+            
+            // Mover jugador con teclado
+            if (keys['ArrowLeft']) player.moveLeft();
+            if (keys['ArrowRight']) player.moveRight();
+            
+            // Comprobar si se ganó el nivel
+            const allStarsCollected = stars.every(star => star.collected);
+            if (allStarsCollected) {
+                score += 500; // Bonus por completar nivel
+                gameOver(true);
+            }
+            
+            // Continuar el bucle
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Función para añadir sonido a los botones
+        function addButtonSounds() {
+            // Todos los botones excepto el enlace externo
+            const allButtons = document.querySelectorAll('button');
+            allButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    soundSystem.playButtonClickSound();
+                });
+            });
+            
+            // Botones de selección específicos
+            document.querySelectorAll('.character-button, .level-button, .difficulty-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    soundSystem.playSelectSound();
+                });
+            });
+        }
+        
+        // Event listeners para selección de personajes
+        document.querySelectorAll('.character-button').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.character-button').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                selectedCharacter = this.getAttribute('data-character');
+            });
+        });
+        
+        // Event listeners para selección de nivel
+        document.querySelectorAll('.level-button').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.level-button').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                currentLevel = parseInt(this.getAttribute('data-level'));
+            });
+        });
+        
+        // Event listeners para selección de dificultad
+        document.querySelectorAll('.difficulty-button').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.difficulty-button').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                selectedDifficulty = this.getAttribute('data-difficulty');
+            });
+        });
+        
+        // Event listeners de teclado
+        document.addEventListener('keydown', function(e) {
+            keys[e.key] = true;
+            if (e.key === ' ' && gameRunning) {
+                player.jump();
+            }
+        });
+        
+        document.addEventListener('keyup', function(e) {
+            keys[e.key] = false;
+        });
+        
+        // Botón de inicio
+        startButton.addEventListener('click', function() {
+            soundSystem.playStartGameSound();
+            setTimeout(() => {
+                startScreen.style.display = 'none';
+                characterSelectScreen.style.display = 'flex';
+                // Seleccionar primer personaje por defecto
+                document.querySelector('.character-button').click();
+            }, 600);
+        });
+        
+        // Botón de selección de personaje
+        selectCharacterButton.addEventListener('click', function() {
+            characterSelectScreen.style.display = 'none';
+            levelSelectScreen.style.display = 'flex';
+            // Seleccionar primer nivel y dificultad por defecto
+            document.querySelector('.level-button[data-level="1"]').click();
+            document.querySelector('.difficulty-button[data-difficulty="normal"]').click();
+        });
+        
+        // Botón de inicio de nivel
+        startLevelButton.addEventListener('click', function() {
+            levelSelectScreen.style.display = 'none';
+            initGame();
+        });
+        
+        // Botón de reinicio
+        restartButton.addEventListener('click', function() {
+            gameOverScreen.style.display = 'none';
+            score = 0;
+            initGame();
+        });
+        
+        // Botón de siguiente nivel
+        nextLevelButton.addEventListener('click', function() {
+            gameOverScreen.style.display = 'none';
+            if (currentLevel < 6) {
+                currentLevel++;
+            }
+            initGame();
+        });
+        
+        // Botón para activar/desactivar sonido
+        soundToggle.addEventListener('click', function() {
+            soundSystem.toggleSound();
+        });
+        
+        // Enlace externo con sonido
+        externalLink.addEventListener('click', function(e) {
+            soundSystem.playLinkClickSound();
+            // Pequeña pausa para que se escuche el sonido
+            setTimeout(() => {
+                // Ya se abrirá en nueva pestaña por target="_blank"
+                console.log('Redirigiendo a NGL Link de Banxter Dev');
+            }, 200);
+        });
+        
+        // Añadir sonidos a los botones
+        addButtonSounds();
+        
+        // Inicializar AudioContext con un clic del usuario (requerido por algunos navegadores)
+        document.addEventListener('click', function initAudio() {
+            if (soundSystem.audioContext && soundSystem.audioContext.state === 'suspended') {
+                soundSystem.audioContext.resume();
+            }
+            document.removeEventListener('click', initAudio);
+        }, { once: true });
+        
+        // Ajustar tamaño del canvas si es necesario
+        window.addEventListener('resize', function() {
+            // En este caso mantenemos el tamaño fijo, pero podríamos añadir responsive
+            console.log('Juego optimizado para 800x500px');
+        });
+    </script>
+</body>
+</html>
